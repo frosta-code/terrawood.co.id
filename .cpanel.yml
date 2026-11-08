@@ -1,0 +1,10 @@
+---
+deployment:
+  tasks:
+    # Jika repository di cPanel dikloning ke luar public_html (misal: /home/user/repositories/terrawood)
+    # Sesuaikan path di bawah ini dengan path public_html Anda di cPanel
+    - export DEPLOYPATH=/home/$USER/public_html/
+    - /bin/rsync -av --exclude='.git' --exclude='.env' ./ $DEPLOYPATH
+    - cd $DEPLOYPATH && php artisan config:clear
+    - cd $DEPLOYPATH && php artisan cache:clear
+    - cd $DEPLOYPATH && php artisan view:clear
