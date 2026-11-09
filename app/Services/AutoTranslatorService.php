@@ -409,6 +409,11 @@ class AutoTranslatorService
         ];
 
         foreach ($translatableColumns as $col) {
+            // WoodMaterial category is an internal identifier (solid_wood, veneer, engineering_wood) - do not translate
+            if ($model instanceof \App\Models\WoodMaterial && $col === 'category') {
+                continue;
+            }
+
             $attrs = $model->getAttributes();
             if (array_key_exists($col, $attrs) && is_string($model->{$col}) && $model->{$col} !== '') {
                 $model->{$col} = static::text($model->{$col});

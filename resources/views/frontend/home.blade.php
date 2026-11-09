@@ -195,19 +195,19 @@
                                 'solid_wood' => [
                                     'label' => 'Solid Wood',
                                     'dot_color' => '#d4a373',
-                                    'items' => $woodMaterials->where('category', 'solid_wood')->values(),
+                                    'items' => $woodMaterials->filter(fn($m) => in_array($m->category, ['solid_wood', 'Solid Wood'], true))->values(),
                                     'speed' => '22s',
                                 ],
                                 'veneer' => [
                                     'label' => 'Veneer',
                                     'dot_color' => '#c2a68c',
-                                    'items' => $woodMaterials->where('category', 'veneer')->values(),
+                                    'items' => $woodMaterials->filter(fn($m) => in_array(strtolower($m->category), ['veneer', 'veneers'], true))->values(),
                                     'speed' => '26s',
                                 ],
                                 'engineering_wood' => [
                                     'label' => 'Engineering Wood',
                                     'dot_color' => '#8fa382',
-                                    'items' => $woodMaterials->where('category', 'engineering_wood')->values(),
+                                    'items' => $woodMaterials->filter(fn($m) => in_array($m->category, ['engineering_wood', 'Engineering Wood'], true))->values(),
                                     'speed' => '24s',
                                 ],
                             ];
