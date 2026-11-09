@@ -38,38 +38,12 @@
             </div>
             <div class="grid-2">
                 <div class="form-group">
-                    <label class="form-label">Teks Tombol CTA Navbar (Pojok Kanan)</label>
-                    <input type="text" name="navbar_cta_text" class="form-control" value="{{ $settings['navbar_cta_text'] ?? 'Katalog Kami' }}" placeholder="Contoh: Katalog Kami">
-                    <small class="text-muted" style="display:block;margin-top:4px;">Tombol di pojok kanan navbar dengan icon "unduh".</small>
+                    <label class="form-label">Teks Tombol CTA Kanan</label>
+                    <input type="text" name="navbar_cta_text" class="form-control" value="{{ $settings['navbar_cta_text'] ?? 'Free Consultation' }}">
                 </div>
                 <div class="form-group">
-                    <label class="form-label">URL / Link File Katalog</label>
-                    <input type="text" name="navbar_cta_url" class="form-control" value="{{ $settings['navbar_cta_url'] ?? '' }}" placeholder="https://... atau path file atau nomor WhatsApp">
-                    <small class="text-muted" style="display:block;margin-top:4px;">Bisa diisi link Google Drive / Dropbox, nomor WA, atau upload file PDF di bawah.</small>
-                </div>
-            </div>
-            <div class="grid-2">
-                <div class="form-group">
-                    <label class="form-label">Upload File Katalog (PDF / Dokumen)</label>
-                    <input type="file" name="navbar_catalog_file" class="form-control" accept=".pdf,.doc,.docx,.zip">
-                    @if(!empty($settings['navbar_catalog_file']) || (isset($settings['navbar_cta_url']) && str_ends_with(strtolower($settings['navbar_cta_url']), '.pdf')))
-                        @php $currentCatFile = $settings['navbar_catalog_file'] ?? $settings['navbar_cta_url']; @endphp
-                        <div style="margin-top:6px; font-size:12px; display:flex; align-items:center; gap:8px;">
-                            <span style="color:#16a34a; font-weight:600;">✓ File Katalog Aktif:</span>
-                            <a href="{{ asset($currentCatFile) }}" target="_blank" style="color:#2563eb; text-decoration:underline;">Lihat / Unduh File Saat Ini</a>
-                        </div>
-                    @endif
-                    <small class="text-muted" style="display:block;margin-top:4px;">Jika upload file baru, link tombol akan otomatis diarahkan ke file ini.</small>
-                </div>
-                <div class="form-group" style="display:flex; align-items:center; gap:0.75rem; padding-top:1.5rem;">
-                    <label class="switch">
-                        <input type="checkbox" name="navbar_cta_download" value="1" {{ ($settings['navbar_cta_download'] ?? '1') === '1' ? 'checked' : '' }}>
-                        <span class="slider"></span>
-                    </label>
-                    <div>
-                        <span style="font-weight:600;">Mode Download Langsung</span>
-                        <small class="text-muted" style="display:block;">Browser akan otomatis mengunduh file saat tombol diklik.</small>
-                    </div>
+                    <label class="form-label">URL / Nomor WA Tombol CTA Kanan</label>
+                    <input type="text" name="navbar_cta_url" class="form-control" value="{{ $settings['navbar_cta_url'] ?? 'https://wa.me/6281385655949' }}">
                 </div>
             </div>
             <div class="grid-2">

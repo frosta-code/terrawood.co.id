@@ -131,7 +131,7 @@ class AdminController extends Controller
 
     public function updateSettings(Request $request)
     {
-        $inputs = $request->except(['_token', 'navbar_logo_file', 'footer_logo_file', 'site_favicon_file', 'navbar_catalog_file']);
+        $inputs = $request->except(['_token', 'navbar_logo_file', 'footer_logo_file', 'site_favicon_file']);
         foreach ($inputs as $key => $val) {
             GlobalSetting::updateOrCreate(
                 ['setting_key' => $key],
@@ -140,7 +140,7 @@ class AdminController extends Controller
         }
 
         // Boolean checkboxes
-        foreach (['navbar_dropdown_enabled', 'navbar_cta_download', 'footer_show_contact_bar', 'contact_email_notify', 'wa_badge_enabled', 'wa_badge_arrow_enabled'] as $boolKey) {
+        foreach (['navbar_dropdown_enabled', 'footer_show_contact_bar', 'contact_email_notify', 'wa_badge_enabled', 'wa_badge_arrow_enabled'] as $boolKey) {
             GlobalSetting::updateOrCreate(
                 ['setting_key' => $boolKey],
                 ['setting_value' => $request->has($boolKey) ? '1' : '0']
@@ -161,19 +161,6 @@ class AdminController extends Controller
         if ($request->hasFile('footer_logo_file')) {
             $path = ImageOptimizerService::upload($request->file('footer_logo_file'), 'branding');
             GlobalSetting::setVal('footer_logo_image', $path, 'footer', 'Logo Besar Footer', 'image');
-        }
-
-        if ($request->hasFile('navbar_catalog_file')) {
-            $catFile = $request->file('navbar_catalog_file');
-            $catName = time() . '_' . \Illuminate\Support\Str::random(5) . '_' . preg_replace('/[^a-zA-Z0-9_\.-]/', '', $catFile->getClientOriginalName());
-            $catDest = public_path('uploads/catalogs');
-            if (!file_exists($catDest)) {
-                mkdir($catDest, 0755, true);
-            }
-            $catFile->move($catDest, $catName);
-            $catPath = 'uploads/catalogs/' . $catName;
-            GlobalSetting::setVal('navbar_catalog_file', $catPath, 'header', 'File Dokumen Katalog', 'file');
-            GlobalSetting::setVal('navbar_cta_url', $catPath, 'header', 'URL Tombol CTA Kanan', 'text');
         }
 
         return back()->with('success', 'Global Settings berhasil diperbarui (Real-time).');
