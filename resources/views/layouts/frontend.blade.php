@@ -121,6 +121,36 @@
         .sidebar::-webkit-scrollbar { display: none; }
         .sidebar { -ms-overflow-style: none; scrollbar-width: none; }
         .spacer * { padding: 0 }
+
+        /* Subtle rounded corners for all photos and image frames across public pages */
+        .img-appear,
+        .img-reveal,
+        .img-bg,
+        .project_blog-img,
+        .team_card-img,
+        .events_card-img,
+        .about_hero-img,
+        .success_img,
+        .faq_img,
+        .location_img,
+        .overview_img,
+        .project_hero-img,
+        .gallery_img-one,
+        .gallery_img-two,
+        .gallery_img-three,
+        .project-wrapper,
+        .project_card {
+            border-radius: 12px !important;
+            overflow: hidden !important;
+            transform: translateZ(0);
+            -webkit-mask-image: -webkit-radial-gradient(white, black);
+        }
+
+        .img-parallax,
+        .w-richtext figure img,
+        .w-richtext img {
+            border-radius: 12px;
+        }
         </style>
     </div>
 
