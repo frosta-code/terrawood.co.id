@@ -174,6 +174,25 @@
     <div data-animation="default" class="navbar w-nav" data-wf--navbar--variant="{{ $page->navbar_variant ?? 'base' }}" data-easing2="ease-in-back" data-easing="ease-out" data-collapse="medium" data-w-id="ae325653-9da0-de55-8898-f8879668e400" role="banner" data-no-scroll="1" data-duration="500">
         <div class="padding-global is-nav">
             <div class="nav_container {{ $navVarClass }}">
+                @php
+                    $ctaUrl = $settings['navbar_cta_url'] ?? '';
+                    $ctaText = $settings['navbar_cta_text'] ?? 'Katalog Kami';
+                    $forceDownload = !empty($settings['navbar_cta_download']);
+                    $isPdfOrDoc = preg_match('/\.(pdf|doc|docx|zip)(\?.*)?$/i', trim($ctaUrl));
+                    
+                    if (preg_match('/^(\+?62|08)[0-9\-\s]+$/', trim($ctaUrl))) {
+                        $ctaDigits = preg_replace('/[^0-9]/', '', $ctaUrl);
+                        if (str_starts_with($ctaDigits, '0')) {
+                            $ctaDigits = '62' . substr($ctaDigits, 1);
+                        }
+                        $ctaHref = 'https://wa.me/' . $ctaDigits;
+                    } elseif (!empty($ctaUrl)) {
+                        $ctaHref = str_starts_with($ctaUrl, 'http') ? $ctaUrl : asset($ctaUrl);
+                    } else {
+                        $ctaHref = '#';
+                    }
+                    $ctaIsExternal = str_starts_with($ctaHref, 'http');
+                @endphp
                 <div class="navbar_content">
                     <a href="{{ url('/') }}" aria-current="page" class="navbar_logo-link w-nav-brand {{ request()->is('/') ? 'w--current' : '' }}">
                         @if(($settings['navbar_logo_type'] ?? 'image') === 'image' && !empty($settings['navbar_logo_image'] ?? 'uploads/branding/terrawood-logo.webp'))
@@ -233,27 +252,36 @@
                                     </nav>
                                 </div>
                                 @endif
+                                <div class="hide-desktop" style="margin-top: 1rem; padding: 0.5rem 0; width: 100%;">
+                                    <a data-track-event="click_katalog_navbar_mobile" href="{{ $ctaHref }}" @if($ctaIsExternal || $isPdfOrDoc) target="_blank" rel="noopener noreferrer" @endif @if($forceDownload || $isPdfOrDoc) download @endif class="button w-variant-6cfcba72-296a-e46f-65d6-adbf5fec6199 w-inline-block" style="width: 100%; justify-content: center;">
+                                        <div class="button_content" style="display:inline-flex; align-items:center; gap:7px;">
+                                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0; transform: translateY(-0.5px);">
+                                                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                                                <polyline points="7 10 12 15 17 10"></polyline>
+                                                <line x1="12" y1="15" x2="12" y2="3"></line>
+                                            </svg>
+                                            <div style="position:relative; overflow:clip;">
+                                                <div class="button-text">{{ $ctaText }}</div>
+                                                <div class="button-text is-two">{{ $ctaText }}</div>
+                                            </div>
+                                        </div>
+                                    </a>
+                                </div>
                             </div>
                         </nav>
                     </div>
                     <div class="login-wrap hide-tablet">
-                        @php
-                            $ctaUrl = $settings['navbar_cta_url'] ?? 'https://wa.me/6281385655949';
-                            if (preg_match('/^(\+?62|08)[0-9\-\s]+$/', trim($ctaUrl))) {
-                                $ctaDigits = preg_replace('/[^0-9]/', '', $ctaUrl);
-                                if (str_starts_with($ctaDigits, '0')) {
-                                    $ctaDigits = '62' . substr($ctaDigits, 1);
-                                }
-                                $ctaHref = 'https://wa.me/' . $ctaDigits;
-                            } else {
-                                $ctaHref = str_starts_with($ctaUrl, 'http') ? $ctaUrl : url($ctaUrl);
-                            }
-                            $ctaIsExternal = str_starts_with($ctaHref, 'http');
-                        @endphp
-                        <a data-wf--button--variant="small" data-w-id="9220c8b3-d05b-d5a7-da55-7178f3ff5059" data-track-event="click_free_consultation" href="{{ $ctaHref }}" @if($ctaIsExternal) target="_blank" rel="noopener noreferrer" @endif class="button w-variant-6cfcba72-296a-e46f-65d6-adbf5fec6199 w-inline-block">
-                            <div class="button_content">
-                                <div class="button-text">{{ $settings['navbar_cta_text'] ?? 'Free Consultation' }}</div>
-                                <div class="button-text is-two">{{ $settings['navbar_cta_text'] ?? 'Free Consultation' }}</div>
+                        <a data-wf--button--variant="small" data-w-id="9220c8b3-d05b-d5a7-da55-7178f3ff5059" data-track-event="click_katalog_navbar" href="{{ $ctaHref }}" @if($ctaIsExternal || $isPdfOrDoc) target="_blank" rel="noopener noreferrer" @endif @if($forceDownload || $isPdfOrDoc) download @endif class="button w-variant-6cfcba72-296a-e46f-65d6-adbf5fec6199 w-inline-block">
+                            <div class="button_content" style="display:inline-flex; align-items:center; gap:7px;">
+                                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0; transform: translateY(-0.5px);">
+                                    <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                                    <polyline points="7 10 12 15 17 10"></polyline>
+                                    <line x1="12" y1="15" x2="12" y2="3"></line>
+                                </svg>
+                                <div style="position:relative; overflow:clip;">
+                                    <div class="button-text">{{ $ctaText }}</div>
+                                    <div class="button-text is-two">{{ $ctaText }}</div>
+                                </div>
                             </div>
                         </a>
                     </div>
