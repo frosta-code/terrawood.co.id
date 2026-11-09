@@ -151,6 +151,22 @@
         .w-richtext img {
             border-radius: 12px;
         }
+
+        /* Smooth Auto-Hide Navbar on Scroll Down (Leaves a sleek ~7px peek sliver) */
+        .navbar {
+            transition: transform 0.45s cubic-bezier(0.16, 1, 0.3, 1) !important;
+            will-change: transform;
+        }
+
+        .navbar.nav-hidden {
+            /* Slide up mostly, leaving a sleek ~7px peek sliver of the bottom glass curve */
+            transform: translateY(calc(-100% + 7px));
+        }
+
+        /* Hovering on the peek sliver at top of screen gently slides it back into view */
+        .navbar.nav-hidden:hover {
+            transform: translateY(0);
+        }
         </style>
     </div>
 
@@ -548,6 +564,60 @@ document.addEventListener('DOMContentLoaded', function () {
             });
         });
     }
+
+    // Auto-hide Navbar on scroll down, reveal on scroll up (leaving ~7px peek sliver)
+    (function () {
+        var navbar = document.querySelector('.navbar');
+        if (!navbar) return;
+
+        var lastScrollY = window.pageYOffset || 0;
+        var ticking = false;
+        var threshold = 80;
+
+        function updateNavbarVisibility(currentScrollY) {
+            // Near the top of the page -> always show full navbar
+            if (currentScrollY <= threshold) {
+                navbar.classList.remove('nav-hidden');
+                lastScrollY = currentScrollY;
+                return;
+            }
+
+            // Keep full navbar if mobile menu or dropdown is currently open
+            var hasOpenMenu = document.querySelector('.w-nav-menu.w--open, .w-nav-button.w--open, .w-dropdown-list.w--open');
+            if (hasOpenMenu) {
+                navbar.classList.remove('nav-hidden');
+                lastScrollY = currentScrollY;
+                return;
+            }
+
+            var delta = currentScrollY - lastScrollY;
+            if (delta > 8) {
+                // Scrolling down -> hide navbar (sliver peeks)
+                navbar.classList.add('nav-hidden');
+            } else if (delta < -6) {
+                // Scrolling up -> show navbar
+                navbar.classList.remove('nav-hidden');
+            }
+
+            lastScrollY = currentScrollY;
+        }
+
+        if (typeof lenis !== 'undefined') {
+            lenis.on('scroll', function (e) {
+                updateNavbarVisibility(e.scroll);
+            });
+        }
+
+        window.addEventListener('scroll', function () {
+            if (!ticking) {
+                window.requestAnimationFrame(function () {
+                    updateNavbarVisibility(window.pageYOffset || document.documentElement.scrollTop);
+                    ticking = false;
+                });
+                ticking = true;
+            }
+        }, { passive: true });
+    })();
 });
 
 document.addEventListener('click', function (e) {
