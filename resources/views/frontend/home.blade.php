@@ -203,6 +203,7 @@
                                     'dot_color' => '#c2a68c',
                                     'items' => $woodMaterials->filter(fn($m) => in_array(strtolower($m->category), ['veneer', 'veneers'], true))->values(),
                                     'speed' => '26s',
+                                    'reverse' => true,
                                 ],
                                 'engineering_wood' => [
                                     'label' => 'Engineering Wood',
@@ -235,7 +236,7 @@
                                             </span>
                                         </div>
                                         <div class="materials_marquee_shell">
-                                            <div class="materials_marquee_track" style="animation-duration: {{ $group['speed'] }};">
+                                            <div class="materials_marquee_track {{ !empty($group['reverse']) ? 'is-reverse' : '' }}" style="animation-duration: {{ $group['speed'] }};">
                                                 @foreach($looped as $mat)
                                                 <div class="material_cube_card" 
                                                      tabindex="0"
@@ -544,6 +545,20 @@
                         }
                         100% {
                             transform: translateX(-33.3333%);
+                        }
+                    }
+
+                    /* Infinite Marquee left to right (Reverse - Baris Veneer) */
+                    .materials_marquee_track.is-reverse {
+                        animation-name: woodCubeMarqueeReverse;
+                    }
+
+                    @keyframes woodCubeMarqueeReverse {
+                        0% {
+                            transform: translateX(-33.3333%);
+                        }
+                        100% {
+                            transform: translateX(0);
                         }
                     }
 
