@@ -7,7 +7,9 @@ echo "==> Tarik update dari GitHub"
 git pull origin main
 
 echo "==> Install dependency PHP"
-composer install --no-dev --optimize-autoloader --no-interaction
+COMPOSER="composer"
+command -v composer >/dev/null 2>&1 || COMPOSER="php $HOME/bin/composer"
+$COMPOSER install --no-dev --optimize-autoloader --no-interaction
 
 echo "==> Jalankan migrasi database"
 php artisan migrate --force
