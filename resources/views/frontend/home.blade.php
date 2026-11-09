@@ -341,6 +341,18 @@
                                     </div>
                                 </div>
                             </div>
+
+                             {{-- Slider controls: prev / next / indicators --}}
+                             <button type="button" class="material_modal_nav is-prev" onclick="stepMaterialModal(-1)" aria-label="Sebelumnya">
+                                 <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"></polyline></svg>
+                             </button>
+                             <button type="button" class="material_modal_nav is-next" onclick="stepMaterialModal(1)" aria-label="Berikutnya">
+                                 <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"></polyline></svg>
+                             </button>
+                             <div class="material_modal_indicators">
+                                 <div id="matModalDots" class="material_modal_dots"></div>
+                                 <div id="matModalCounter" class="material_modal_counter"></div>
+                             </div>
                         </div>
                     </div>
 
@@ -738,6 +750,64 @@
                         box-shadow: 0 12px 24px rgba(22, 163, 74, 0.45);
                     }
 
+                     /* Slider controls inside the preview modal */
+                     .material_modal_nav {
+                         position: absolute;
+                         top: 50%;
+                         width: 44px;
+                         height: 44px;
+                         margin-top: -22px;
+                         border-radius: 50%;
+                         background: rgba(22, 26, 25, 0.9);
+                         border: 1px solid rgba(255, 255, 255, 0.18);
+                         color: #ffffff;
+                         display: flex;
+                         align-items: center;
+                         justify-content: center;
+                         cursor: pointer;
+                         transition: background 0.25s ease, transform 0.25s ease;
+                         z-index: 10;
+                     }
+                     .material_modal_nav.is-prev { left: -60px; }
+                     .material_modal_nav.is-next { right: -60px; }
+                     .material_modal_nav:hover { background: rgba(255, 255, 255, 0.22); transform: scale(1.08); }
+                     .material_modal_nav:active { transform: scale(0.95); }
+                     .material_modal_indicators {
+                         display: flex;
+                         flex-direction: column;
+                         align-items: center;
+                         gap: 0.5rem;
+                         margin-top: 1.5rem;
+                     }
+                     .material_modal_dots {
+                         display: flex;
+                         align-items: center;
+                         justify-content: center;
+                         gap: 7px;
+                         flex-wrap: wrap;
+                     }
+                     .material_modal_dot {
+                         width: 7px;
+                         height: 7px;
+                         padding: 0;
+                         border: 0;
+                         border-radius: 999px;
+                         background: rgba(255, 255, 255, 0.25);
+                         cursor: pointer;
+                         transition: width 0.3s ease, background 0.3s ease;
+                     }
+                     .material_modal_dot:hover { background: rgba(255, 255, 255, 0.5); }
+                     .material_modal_dot.is-active { width: 22px; background: #d4a373; }
+                     .material_modal_counter {
+                         font-size: 11px;
+                         letter-spacing: 0.08em;
+                         color: rgba(255, 255, 255, 0.5);
+                     }
+                     @media screen and (max-width: 860px) {
+                         .material_modal_nav { width: 38px; height: 38px; margin-top: -19px; }
+                         .material_modal_nav.is-prev { left: 8px; }
+                         .material_modal_nav.is-next { right: 8px; }
+                     }
                     @media screen and (max-width: 991px) {
                         .projects_materials_row {
                             flex-direction: column;
@@ -788,62 +858,196 @@
                     </style>
 
                     <script>
-                    function openMaterialModal(card) {
-                        if (!card) return;
-                        var name = card.getAttribute('data-name') || '';
-                        var sub = card.getAttribute('data-sub') || '';
-                        var cat = card.getAttribute('data-cat') || 'SOLID WOOD';
-                        var color = card.getAttribute('data-color') || '#d4a373';
-                        var img = card.getAttribute('data-img') || '';
+                     var matSlider = { list: [], index: 0, busy: false };
 
-                        var modal = document.getElementById('materialModal');
-                        var modalImg = document.getElementById('matModalImg');
-                        var modalTitle = document.getElementById('matModalTitle');
-                        var modalSub = document.getElementById('matModalSub');
-                        var modalCat = document.getElementById('matModalCat');
-                        var modalDot = document.getElementById('matModalDot');
-                        var waBtn = document.getElementById('matModalWaBtn');
+                     function collectMaterialGroup(card) {
+                         var cat = card.getAttribute('data-cat') || '';
+                         var seen = {};
+                         var list = [];
+                         document.querySelectorAll('.material_cube_card').forEach(function (el) {
+                             if ((el.getAttribute('data-cat') || '') !== cat) return;
+                             var key = el.getAttribute('data-name') || '';
+                             if (seen[key]) return; // marquee track is duplicated 3x, keep unique
+                             seen[key] = true;
+                             list.push({
+                                 name: key,
+                                 sub: el.getAttribute('data-sub') || '',
+                                 cat: cat,
+                                 color: el.getAttribute('data-color') || '#d4a373',
+                                 img: el.getAttribute('data-img') || ''
+                             });
+                         });
+                         return list;
+                     }
 
-                        if (modalImg) modalImg.src = img;
-                        if (modalTitle) modalTitle.textContent = name;
-                        if (modalSub) modalSub.textContent = sub;
-                        if (modalCat) modalCat.textContent = cat;
-                        if (modalDot) {
-                            modalDot.style.background = color;
-                            modalDot.style.boxShadow = '0 0 8px ' + color;
-                        }
+                     function renderMaterialSlide() {
+                         var m = matSlider.list[matSlider.index];
+                         if (!m) return;
+                         var modalImg = document.getElementById('matModalImg');
+                         var modalTitle = document.getElementById('matModalTitle');
+                         var modalSub = document.getElementById('matModalSub');
+                         var modalCat = document.getElementById('matModalCat');
+                         var modalDot = document.getElementById('matModalDot');
+                         var waBtn = document.getElementById('matModalWaBtn');
 
-                        if (waBtn) {
-                            var waPhone = '{{ $waDigits }}';
-                            var waText = encodeURIComponent('Halo Terrawood, saya tertarik dan ingin konsultasi mengenai material ' + name + ' (' + cat + ').');
-                            waBtn.href = 'https://wa.me/' + waPhone + '?text=' + waText;
-                        }
+                         if (modalImg) modalImg.src = m.img;
+                         if (modalTitle) modalTitle.textContent = m.name;
+                         if (modalSub) modalSub.textContent = m.sub;
+                         if (modalCat) modalCat.textContent = m.cat;
+                         if (modalDot) {
+                             modalDot.style.background = m.color;
+                             modalDot.style.boxShadow = '0 0 8px ' + m.color;
+                         }
+                         if (waBtn) {
+                             var waPhone = '{{ $waDigits }}';
+                             var waText = encodeURIComponent('Halo Terrawood, saya tertarik dan ingin konsultasi mengenai material ' + m.name + ' (' + m.cat + ').');
+                             waBtn.href = 'https://wa.me/' + waPhone + '?text=' + waText;
+                         }
 
-                        if (modal) {
-                            modal.style.display = 'flex';
-                            void modal.offsetWidth;
-                            modal.classList.add('is-open');
-                            modal.setAttribute('aria-hidden', 'false');
-                            document.body.style.overflow = 'hidden';
-                        }
-                    }
+                         var dots = document.getElementById('matModalDots');
+                         if (dots) {
+                             Array.prototype.forEach.call(dots.children, function (d, i) {
+                                 d.classList.toggle('is-active', i === matSlider.index);
+                             });
+                         }
+                         var counter = document.getElementById('matModalCounter');
+                         if (counter) counter.textContent = (matSlider.index + 1) + ' / ' + matSlider.list.length;
+                     }
 
-                    function closeMaterialModal() {
-                        var modal = document.getElementById('materialModal');
-                        if (!modal) return;
-                        modal.classList.remove('is-open');
-                        modal.setAttribute('aria-hidden', 'true');
-                        setTimeout(function() {
-                            modal.style.display = 'none';
-                            document.body.style.overflow = '';
-                        }, 300);
-                    }
+                     function buildMaterialDots() {
+                         var dots = document.getElementById('matModalDots');
+                         if (!dots) return;
+                         dots.innerHTML = '';
+                         matSlider.list.forEach(function (m, i) {
+                             var b = document.createElement('button');
+                             b.type = 'button';
+                             b.className = 'material_modal_dot';
+                             b.setAttribute('aria-label', m.name);
+                             b.addEventListener('click', function () { goToMaterial(i); });
+                             dots.appendChild(b);
+                         });
+                         var multi = matSlider.list.length > 1;
+                         document.querySelectorAll('.material_modal_nav, .material_modal_indicators').forEach(function (el) {
+                             el.style.display = multi ? '' : 'none';
+                         });
+                     }
 
-                    document.addEventListener('keydown', function(e) {
-                        if (e.key === 'Escape') {
-                            closeMaterialModal();
-                        }
-                    });
+                     function goToMaterial(target) {
+                         var total = matSlider.list.length;
+                         if (total < 2 || matSlider.busy || target === matSlider.index) return;
+                         var dir = target > matSlider.index ? 1 : -1;
+                         target = (target + total) % total;
+                         var body = document.querySelector('.material_modal_body');
+                         if (!body || !body.animate) {
+                             matSlider.index = target;
+                             renderMaterialSlide();
+                             return;
+                         }
+                         matSlider.busy = true;
+                         body.animate(
+                             [{ opacity: 1, transform: 'translateX(0)' }, { opacity: 0, transform: 'translateX(' + (-dir * 40) + 'px)' }],
+                             { duration: 160, easing: 'ease-in', fill: 'forwards' }
+                         ).onfinish = function () {
+                             matSlider.index = target;
+                             renderMaterialSlide();
+                             body.animate(
+                                 [{ opacity: 0, transform: 'translateX(' + (dir * 40) + 'px)' }, { opacity: 1, transform: 'translateX(0)' }],
+                                 { duration: 280, easing: 'cubic-bezier(0.16, 1, 0.3, 1)', fill: 'forwards' }
+                             ).onfinish = function () { matSlider.busy = false; };
+                         };
+                     }
+
+                     function stepMaterialModal(delta) {
+                         var total = matSlider.list.length;
+                         if (total < 2) return;
+                         var next = matSlider.index + delta;
+                         if (next < 0) next = total - 1;
+                         if (next >= total) next = 0;
+                         // direction follows the button, even when wrapping around
+                         var dir = delta > 0 ? 1 : -1;
+                         if (matSlider.busy) return;
+                         var body = document.querySelector('.material_modal_body');
+                         if (!body || !body.animate) {
+                             matSlider.index = next;
+                             renderMaterialSlide();
+                             return;
+                         }
+                         matSlider.busy = true;
+                         body.animate(
+                             [{ opacity: 1, transform: 'translateX(0)' }, { opacity: 0, transform: 'translateX(' + (-dir * 40) + 'px)' }],
+                             { duration: 160, easing: 'ease-in', fill: 'forwards' }
+                         ).onfinish = function () {
+                             matSlider.index = next;
+                             renderMaterialSlide();
+                             body.animate(
+                                 [{ opacity: 0, transform: 'translateX(' + (dir * 40) + 'px)' }, { opacity: 1, transform: 'translateX(0)' }],
+                                 { duration: 280, easing: 'cubic-bezier(0.16, 1, 0.3, 1)', fill: 'forwards' }
+                             ).onfinish = function () { matSlider.busy = false; };
+                         };
+                     }
+
+                     function openMaterialModal(card) {
+                         if (!card) return;
+                         var modal = document.getElementById('materialModal');
+
+                         matSlider.list = collectMaterialGroup(card);
+                         var name = card.getAttribute('data-name') || '';
+                         matSlider.index = Math.max(0, matSlider.list.findIndex(function (m) { return m.name === name; }));
+                         matSlider.busy = false;
+                         buildMaterialDots();
+                         renderMaterialSlide();
+
+                         if (modal) {
+                             modal.style.display = 'flex';
+                             void modal.offsetWidth;
+                             modal.classList.add('is-open');
+                             modal.setAttribute('aria-hidden', 'false');
+                             document.body.style.overflow = 'hidden';
+                         }
+                     }
+
+                     function closeMaterialModal() {
+                         var modal = document.getElementById('materialModal');
+                         if (!modal) return;
+                         modal.classList.remove('is-open');
+                         modal.setAttribute('aria-hidden', 'true');
+                         setTimeout(function() {
+                             modal.style.display = 'none';
+                             document.body.style.overflow = '';
+                         }, 300);
+                     }
+
+                     document.addEventListener('keydown', function(e) {
+                         var modal = document.getElementById('materialModal');
+                         var isOpen = modal && modal.classList.contains('is-open');
+                         if (e.key === 'Escape') {
+                             closeMaterialModal();
+                         } else if (isOpen && e.key === 'ArrowLeft') {
+                             stepMaterialModal(-1);
+                         } else if (isOpen && e.key === 'ArrowRight') {
+                             stepMaterialModal(1);
+                         }
+                     });
+
+                     // Swipe left / right on touch devices
+                     (function () {
+                         var dlg = document.querySelector('.material_modal_dialog');
+                         if (!dlg) return;
+                         var startX = null, startY = null;
+                         dlg.addEventListener('touchstart', function (e) {
+                             startX = e.touches[0].clientX;
+                             startY = e.touches[0].clientY;
+                         }, { passive: true });
+                         dlg.addEventListener('touchend', function (e) {
+                             if (startX === null) return;
+                             var dx = e.changedTouches[0].clientX - startX;
+                             var dy = e.changedTouches[0].clientY - startY;
+                             startX = startY = null;
+                             if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy) * 1.3) {
+                                 stepMaterialModal(dx < 0 ? 1 : -1);
+                             }
+                         }, { passive: true });
+                     })();
                     </script>
                     <div class="spacer">
                         <div STYLE="height:4.5rem" class="spacer-desktop"></div>
